@@ -7,7 +7,7 @@ const { spawn } = require('node:child_process');
 const http = require('node:http');
 const os = require('node:os');
 
-const { appendStatusCheck, buildDoctorLaunch, createSecretRedactor, normalizeConfig } = require('./leaf-doctor');
+const { appendStatusCheck, buildDoctorLaunch, createSecretRedactor, normalizeConfig, windowsPowerShellEnv } = require('./leaf-doctor');
 
 const config = {
   paths: {
@@ -16,6 +16,13 @@ const config = {
     codexCli: 'C:\\tools\\codex.cmd',
   },
 };
+
+test('the rebuild script does not inherit the module path of PowerShell 7', () => {
+  assert.deepEqual(windowsPowerShellEnv({ Path: 'a', PSModulePath: 'b', PSMODULEPATH: 'c', TEMP: 'd' }), { Path: 'a', TEMP: 'd' });
+
+  const source = fs.readFileSync(path.join(__dirname, 'leaf-doctor.js'), 'utf8');
+  assert.match(source, /-File "\$\{rebuildScript\}"`,\s+\{ timeout: 300000, env: windowsPowerShellEnv\(\) \}/);
+});
 
 test('builds a Claude Code doctor launch without putting the prompt in shell arguments', () => {
   const launch = buildDoctorLaunch('claude', 'repair prompt', config, {}, {

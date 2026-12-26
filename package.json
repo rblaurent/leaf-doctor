@@ -6,6 +6,6 @@
   "scripts": {
     "start": "node leaf-doctor.js",
     "test": "node --test",
-    "build:plugin": "powershell -NoProfile -ExecutionPolicy Bypass -File ./build-leafpkg.ps1"
+    "build:plugin": "set \"PSModulePath=\" & powershell -NoProfile -ExecutionPolicy Bypass -File ./build-leafpkg.ps1"
   }
 }

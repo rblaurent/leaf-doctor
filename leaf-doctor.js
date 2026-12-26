@@ -130,6 +130,12 @@ function pingAlive(port, pingPath, timeout = 5000) {
   });
 }
 
+// PowerShell 7 puts its own modules first in PSModulePath. Windows PowerShell inherits that path when the Doctor was
+// started from it, and loses Get-FileHash, which the rebuild script needs. Without the variable it builds its own path.
+function windowsPowerShellEnv(env = process.env) {
+  return Object.fromEntries(Object.entries(env).filter(([name]) => name.toLowerCase() !== 'psmodulepath'));
+}
+
 function exec(cmd, opts = {}) {
   try {
     return { ok: true, output: execSync(cmd, { encoding: 'utf8', timeout: 30000, ...opts }).trim() };
@@ -364,7 +370,7 @@ async function restart({ rebuild = true } = {}) {
     steps.push(`Running full rebuild (${rebuildScript})...`);
     const buildResult = exec(
       `powershell -NoProfile -ExecutionPolicy Bypass -File "${rebuildScript}"`,
-      { timeout: 300000 }
+      { timeout: 300000, env: windowsPowerShellEnv() }
     );
     if (!buildResult.ok) {
       steps.push(`BUILD FAILED: ${buildResult.output}`);
@@ -1104,4 +1110,5 @@ module.exports = {
   loadRuntimeConfig,
   normalizeConfig,
   resolveDoctorCommand,
+  windowsPowerShellEnv,
 };
